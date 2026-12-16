@@ -239,7 +239,14 @@ pub fn get_icon_path(theme: AppTheme, state: TrayIconState, badge: bool) -> &'st
 
 /// Sets the recording state shown by the tray (icon + Cancel/model menu).
 pub fn set_tray_state(app: &AppHandle, state: TrayIconState) {
-    sync_tray_with(app, |inner| inner.icon_state = state);
+    sync_tray_with(app, |inner| {
+        // Published inside the tray lock, so the file always ends on the same
+        // state as the tray when two threads change it at once.
+        if inner.icon_state != state {
+            crate::state_file::publish(app, state);
+        }
+        inner.icon_state = state;
+    });
 }
 
 /// Whether a dictation is recording, transcribing or delivering. Every start,

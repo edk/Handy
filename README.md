@@ -143,6 +143,16 @@ EOF
 chmod +x transcription
 ```
 
+### Recording state file
+
+Handy writes its current state to `recording_state` in its app data folder, so other programs (status bars, Stream Deck keys, screen-edge indicators) can show whether it is recording. The file holds one line: `idle`, `recording` or `transcribing`. Handy replaces it atomically on each change, so a file watcher gets one event per change and never reads a partial value. Handy writes `idle` at startup; if Handy quits or crashes while recording, the file keeps the last value until the next launch.
+
+The app data folder is `~/Library/Application Support/com.pais.handy/` on macOS, `%APPDATA%\com.pais.handy\` on Windows and `~/.local/share/com.pais.handy/` on Linux (in portable mode, the `Data` folder next to the executable).
+
+```bash
+cat ~/Library/Application\ Support/com.pais.handy/recording_state
+```
+
 ## Known Issues & Current Limitations
 
 This project is actively being developed and has some [known issues](https://github.com/cjpais/Handy/issues). We believe in transparency about the current state:

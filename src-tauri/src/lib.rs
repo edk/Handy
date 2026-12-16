@@ -27,6 +27,7 @@ mod secure_input;
 mod settings;
 mod shortcut;
 mod signal_handle;
+mod state_file;
 mod system_languages;
 mod transcription_coordinator;
 mod transcription_hook;
@@ -220,6 +221,8 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(transcription_manager.clone());
     app_handle.manage(history_manager.clone());
     app_handle.manage(tray::TrayState::new());
+    // Clears a stale value left by a crash while recording.
+    state_file::publish(app_handle, tray::TrayIconState::Idle);
     app_handle.manage(TranscriptionJobManager::new(app_handle));
 
     // Note: Shortcuts are NOT initialized here.
